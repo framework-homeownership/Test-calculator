@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How Much House Can I Afford? — Local Test</title>
+  <title>How Much House Can I Afford? — Pretium</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -36,12 +36,12 @@
     .ac-field label { display: block; font-size: 12px; font-weight: 600; color: var(--taupe); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .05em; }
     .ac-iw { position: relative; }
     .ac-pre { position: absolute; top: 50%; transform: translateY(-50%); left: 10px; font-size: 13px; color: var(--gray); pointer-events: none; }
-    .ac-iw input, .ac-text-input {
+    .ac-iw input {
       width: 100%; padding: 9px 10px; border: 1.5px solid var(--card-line);
       border-radius: 7px; font-size: 14px; color: var(--taupe); background: var(--white);
       -webkit-appearance: none; appearance: none; transition: border-color .15s; font-family: inherit;
     }
-    .ac-iw input:focus, .ac-text-input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(49,137,154,.15); }
+    .ac-iw input:focus:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(49,137,154,.15); }
     .ac-iw input.pl { padding-left: 22px; }
     .ac-hint { font-size: 11px; color: var(--gray); margin-top: 3px; line-height: 1.4; }
     .ac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -59,7 +59,6 @@
     .ac-tier-dti { font-size: 10px; color: var(--gray); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-line); }
 
     /* "Where you land" indicator */
-    .ac-landing { margin-top: 14px; padding: 10px 12px; border-radius: 7px; font-size: 12px; line-height: 1.5; border: 1px solid var(--card-line); background: var(--greige); }
 
     .ac-assumptions { margin-top: 12px; font-size: 11px; color: var(--gray); line-height: 1.5; border-top: 1px solid var(--card-line); padding-top: 10px; }
     .ac-sync-note { margin-top: 12px; background: #EEF6F8; border-radius: 7px; border: 1px solid var(--teal-soft); padding: 9px 12px; font-size: 11px; color: var(--teal-deep); line-height: 1.5; }
@@ -70,7 +69,6 @@
     .listings-title { font-size: 18px; font-weight: 700; color: var(--teal-deep); }
     .listings-meta { display: flex; align-items: center; gap: 10px; }
     .listings-sub { font-size: 13px; color: var(--gray); }
-    .listings-location { font-size: 12px; color: var(--teal-deep); font-weight: 600; background: #D0ECF1; padding: 3px 10px; border-radius: 20px; }
     .listing-card { background: var(--white); border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: grid; grid-template-columns: 200px 1fr; overflow: hidden; border: 1.5px solid var(--card-line); }
     .listing-img { height: 100%; min-height: 130px; background: linear-gradient(135deg, var(--teal-soft), var(--teal)); display: flex; align-items: center; justify-content: center; color: var(--white); font-size: 12px; opacity: .85; }
     .listing-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
@@ -100,21 +98,14 @@
 <div class="layout">
   <div class="sidebar">
     <div class="test-banner">
-      <strong>🧪 Local test mode</strong>
-      Fill in the four inputs — tier cards and listing est. monthly update in real time.
+      <strong>🧪 Public test mode</strong>
+      Fill in the four inputs — the tier cards and each listing's est. monthly update in real time.
     </div>
 
     <div class="sidebar-box">
       <div class="sidebar-box-header">How much house can I afford?</div>
       <div class="sidebar-box-body">
         <div class="ac">
-
-          <!-- Location -->
-          <div class="ac-field">
-            <label for="ac-location">Location</label>
-            <input type="text" id="ac-location" class="ac-text-input" placeholder="ZIP code or city" />
-          </div>
-
           <!-- Income -->
           <div class="ac-field">
             <label for="ac-income">Annual household income</label>
@@ -133,7 +124,7 @@
                 <span class="ac-pre">$</span>
                 <input type="text" id="ac-debt" class="pl" placeholder="0" />
               </div>
-              <div class="ac-hint">Payments you make for loans or other debt, but not living expenses like rent, groceries, or utilities.</div>
+              <div class="ac-hint">Payments you make for loans, credit cards, or other existing debt, but not living expenses like rent, groceries, or utility bills.</div>
             </div>
             <div class="ac-field">
               <label for="ac-down">Down payment</label>
@@ -168,15 +159,8 @@
             </div>
           </div>
 
-          <!-- Where you land -->
-          <div class="ac-landing" id="ac-landing">Enter your details above to see your affordability range.</div>
-
           <div class="ac-assumptions">
             Assumes 30-yr fixed at 6.75%, 1.1% annual property tax, $1,200/yr home insurance.
-          </div>
-
-          <div class="ac-sync-note">
-            ↻ Est. monthly on each listing updates as you adjust these inputs.
           </div>
 
         </div>
@@ -189,7 +173,6 @@
     <div class="listings-header">
       <div class="listings-title">Available listings</div>
       <div class="listings-meta">
-        <span class="listings-location" id="listings-location" style="display:none;"></span>
         <span class="listings-sub">4 homes</span>
       </div>
     </div>
@@ -345,59 +328,10 @@
 
     // "Where you land" — compute actual DTI at the user's inputs
     // Use the affordable price as the reference point for their real DTI
-    var landing = $('ac-landing');
-    if (income <= 0) {
-      landing.style.background = 'var(--greige)';
-      landing.style.color      = 'var(--gray)';
-      landing.style.borderColor = 'var(--card-line)';
-      landing.innerHTML = 'Enter your details above to see your affordability range.';
-    } else {
-      // Find which tier the user naturally falls into based on a neutral reference
-      // We show their actual DTI if they bought at the stretch price
-      var stretchPrice = prices['stretch'];
-      var actualDTI    = stretchPrice > 0 ? calcDTI(stretchPrice, down, debt, income) : 0;
-      var pctStr       = (actualDTI * 100).toFixed(1) + '%';
-
-      if (prices['affordable'] <= 0) {
-        landing.style.background  = '#FCE8D0';
-        landing.style.color       = '#BC5B35';
-        landing.style.borderColor = '#F5C6A0';
-        landing.innerHTML = 'Your inputs are too low to qualify under current assumptions. Try increasing income or down payment.';
-      } else if (actualDTI <= 0.36) {
-        landing.style.background  = '#D4EDE1';
-        landing.style.color       = '#1A6641';
-        landing.style.borderColor = '#A8D9BE';
-        landing.innerHTML = 'At the stretch price, your DTI is <strong>' + pctStr + '</strong> — you\'re comfortably in the <strong>Affordable</strong> range.';
-      } else if (actualDTI <= 0.43) {
-        landing.style.background  = '#D0ECF1';
-        landing.style.color       = '#1A5063';
-        landing.style.borderColor = '#9EBDC2';
-        landing.innerHTML = 'At the stretch price, your DTI is <strong>' + pctStr + '</strong> — you\'re in the <strong>Stretch</strong> range.';
-      } else if (actualDTI <= 0.50) {
-        landing.style.background  = '#FCE8D0';
-        landing.style.color       = '#7A3510';
-        landing.style.borderColor = '#F5C6A0';
-        landing.innerHTML = 'At the stretch price, your DTI is <strong>' + pctStr + '</strong> — this is the <strong>Difficult</strong> range. Consider a larger down payment or reducing existing debt.';
-      } else {
-        landing.style.background  = '#FDDCDC';
-        landing.style.color       = '#7A1010';
-        landing.style.borderColor = '#F5A0A0';
-        landing.innerHTML = 'At the stretch price, your DTI is <strong>' + pctStr + '</strong> — above conventional limits. Reduce debt or increase income before applying.';
-      }
-    }
-
-    window.dispatchEvent(new CustomEvent('affordability-update', {
+        window.dispatchEvent(new CustomEvent('affordability-update', {
       detail: { down: down, rate: RATE, term: TERM }
     }));
   }
-
-  // Location → listings label
-  $('ac-location').addEventListener('input', function () {
-    var val = this.value.trim();
-    var el  = $('listings-location');
-    if (el) { el.textContent = val.length >= 3 ? '📍 ' + val : ''; el.style.display = val.length >= 3 ? 'inline-block' : 'none'; }
-  });
-
   // Wire comma-formatted inputs
   formatInput('ac-income');
   formatInput('ac-debt');
