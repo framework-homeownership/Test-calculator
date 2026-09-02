@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Much House Can I Afford? — Local Test</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal:      #31899A;
+      --teal-deep: #2E889B;
+      --teal-soft: #9EBDC2;
+      --greige:    #E9E5DF;
+      --card-line: #D8CFC7;
+      --white:     #FFFFFF;
+      --taupe:     #75665F;
+      --gray:      #A6A09D;
+      --amber:     #FFC800;
+      --rust:      #BC5B35;
+    }
+
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--greige); color: var(--taupe); min-height: 100vh; }
+    .page-header { background: var(--teal); color: var(--white); padding: 14px 32px; font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+
+    .layout { display: grid; grid-template-columns: 370px 1fr; gap: 24px; max-width: 1200px; margin: 28px auto; padding: 0 24px; align-items: start; }
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .sidebar-box { background: var(--white); border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.1); overflow: hidden; }
+    .sidebar-box-header { background: var(--teal); color: var(--white); padding: 13px 18px; font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+    .sidebar-box-body { padding: 18px; }
+
+    /* ── Widget ── */
+    .ac *, .ac *::before, .ac *::after { box-sizing: border-box; }
+    .ac { padding: 0; }
+    .ac-field { margin-bottom: 14px; }
+    .ac-field label { display: block; font-size: 12px; font-weight: 600; color: var(--taupe); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .05em; }
+    .ac-iw { position: relative; }
+    .ac-pre { position: absolute; top: 50%; transform: translateY(-50%); left: 10px; font-size: 13px; color: var(--gray); pointer-events: none; }
+    .ac-iw input, .ac-text-input {
+      width: 100%; padding: 9px 10px; border: 1.5px solid var(--card-line);
+      border-radius: 7px; font-size: 14px; color: var(--taupe); background: var(--white);
+      -webkit-appearance: none; appearance: none; transition: border-color .15s; font-family: inherit;
+    }
+    .ac-iw input:focus, .ac-text-input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(49,137,154,.15); }
+    .ac-iw input.pl { padding-left: 22px; }
+    .ac-hint { font-size: 11px; color: var(--gray); margin-top: 3px; line-height: 1.4; }
+    .ac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ac-divider { border: none; border-top: 1.5px solid var(--card-line); margin: 16px 0; }
+
+    /* Tier cards */
+    .ac-tiers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .ac-tier { border-radius: 8px; border: 1.5px solid var(--card-line); padding: 12px 10px; background: var(--greige); }
+    .ac-tier-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; display: inline-block; padding: 2px 8px; border-radius: 4px; }
+    .ac-tier.affordable .ac-tier-badge { background: #D4EDE1; color: #1A6641; }
+    .ac-tier .ac-tier-badge.stretch   { background: #D0ECF1; color: var(--teal-deep); }
+    .ac-tier.difficult  .ac-tier-badge { background: #FCE8D0; color: var(--rust); }
+    .ac-tier-price { font-size: 18px; font-weight: 700; color: var(--taupe); line-height: 1.1; margin-bottom: 3px; }
+    .ac-tier-pmt { font-size: 11px; color: var(--gray); }
+    .ac-tier-dti { font-size: 10px; color: var(--gray); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-line); }
+
+    /* "Where you land" indicator */
+    .ac-landing { margin-top: 14px; padding: 10px 12px; border-radius: 7px; font-size: 12px; line-height: 1.5; border: 1px solid var(--card-line); background: var(--greige); }
+
+    .ac-assumptions { margin-top: 12px; font-size: 11px; color: var(--gray); line-height: 1.5; border-top: 1px solid var(--card-line); padding-top: 10px; }
+    .ac-sync-note { margin-top: 12px; background: #EEF6F8; border-radius: 7px; border: 1px solid var(--teal-soft); padding: 9px 12px; font-size: 11px; color: var(--teal-deep); line-height: 1.5; }
+
+    /* Listings */
+    .listings-area { display: flex; flex-direction: column; gap: 16px; }
+    .listings-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .listings-title { font-size: 18px; font-weight: 700; color: var(--teal-deep); }
+    .listings-meta { display: flex; align-items: center; gap: 10px; }
+    .listings-sub { font-size: 13px; color: var(--gray); }
+    .listings-location { font-size: 12px; color: var(--teal-deep); font-weight: 600; background: #D0ECF1; padding: 3px 10px; border-radius: 20px; }
+    .listing-card { background: var(--white); border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: grid; grid-template-columns: 200px 1fr; overflow: hidden; border: 1.5px solid var(--card-line); }
+    .listing-img { height: 100%; min-height: 130px; background: linear-gradient(135deg, var(--teal-soft), var(--teal)); display: flex; align-items: center; justify-content: center; color: var(--white); font-size: 12px; opacity: .85; }
+    .listing-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+    .listing-price { font-size: 20px; font-weight: 700; color: var(--teal-deep); }
+    .listing-addr { font-size: 13px; color: var(--gray); }
+    .listing-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .listing-tag { background: var(--greige); color: var(--taupe); font-size: 12px; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--card-line); }
+    .listing-footer { margin-top: auto; padding-top: 10px; border-top: 1.5px solid var(--greige); display: flex; align-items: center; justify-content: space-between; }
+    .listing-est-label { font-size: 11px; color: var(--gray); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+    .est-monthly { font-size: 16px; font-weight: 700; color: var(--teal); transition: color .2s; }
+    .est-monthly.updated { color: #1A6641; }
+
+    .test-banner { background: #FFF9E0; border: 1.5px solid var(--amber); border-radius: 8px; padding: 12px 14px; font-size: 12px; color: #5C4A00; line-height: 1.5; }
+    .test-banner strong { display: block; margin-bottom: 2px; font-size: 13px; }
+
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .listing-card { grid-template-columns: 1fr; }
+      .listing-img { min-height: 100px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">Pretium Listings (Local Test)</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="test-banner">
+      <strong>🧪 Local test mode</strong>
+      Fill in the four inputs — tier cards and listing est. monthly update in real time.
+    </div>
+
+    <div class="sidebar-box">
+      <div class="sidebar-box-header">How much house can I afford?</div>
+      <div class="sidebar-box-body">
+        <div class="ac">
+
+          <!-- Location -->
+          <div class="ac-field">
+            <label for="ac-location">Location</label>
+            <input type="text" id="ac-location" class="ac-text-input" placeholder="ZIP code or city" />
+          </div>
+
+          <!-- Income -->
+          <div class="ac-field">
+            <label for="ac-income">Annual household income</label>
+            <div class="ac-iw">
+              <span class="ac-pre">$</span>
+              <input type="text" id="ac-income" class="pl" placeholder="0" />
+            </div>
+            <div class="ac-hint">Total annual income before taxes for you and your household members.</div>
+          </div>
+
+          <!-- Debt + Down -->
+          <div class="ac-grid">
+            <div class="ac-field">
+              <label for="ac-debt">Monthly debt</label>
+              <div class="ac-iw">
+                <span class="ac-pre">$</span>
+                <input type="text" id="ac-debt" class="pl" placeholder="0" />
+              </div>
+              <div class="ac-hint">Payments you make for loans or other debt, but not living expenses like rent, groceries, or utilities.</div>
+            </div>
+            <div class="ac-field">
+              <label for="ac-down">Down payment</label>
+              <div class="ac-iw">
+                <span class="ac-pre">$</span>
+                <input type="text" id="ac-down" class="pl" placeholder="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="ac-divider"></div>
+
+          <!-- Tier cards -->
+          <div class="ac-tiers">
+            <div class="ac-tier affordable">
+              <div class="ac-tier-badge">Affordable</div>
+              <div class="ac-tier-price" id="t-affordable-price">—</div>
+              <div class="ac-tier-pmt"   id="t-affordable-pmt">—</div>
+              <div class="ac-tier-dti"   id="t-affordable-dti">Up to 36% DTI</div>
+            </div>
+            <div class="ac-tier">
+              <div class="ac-tier-badge stretch">Stretch</div>
+              <div class="ac-tier-price" id="t-stretch-price">—</div>
+              <div class="ac-tier-pmt"   id="t-stretch-pmt">—</div>
+              <div class="ac-tier-dti"   id="t-stretch-dti">Up to 43% DTI</div>
+            </div>
+            <div class="ac-tier difficult">
+              <div class="ac-tier-badge">Difficult</div>
+              <div class="ac-tier-price" id="t-difficult-price">—</div>
+              <div class="ac-tier-pmt"   id="t-difficult-pmt">—</div>
+              <div class="ac-tier-dti"   id="t-difficult-dti">Up to 50% DTI</div>
+            </div>
+          </div>
+
+          <!-- Where you land -->
+          <div class="ac-landing" id="ac-landing">Enter your details above to see your affordability range.</div>
+
+          <div class="ac-assumptions">
+            Assumes 30-yr fixed at 6.75%, 1.1% annual property tax, $1,200/yr home insurance.
+          </div>
+
+          <div class="ac-sync-note">
+            ↻ Est. monthly on each listing updates as you adjust these inputs.
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listings -->
+  <div class="listings-area">
+    <div class="listings-header">
+      <div class="listings-title">Available listings</div>
+      <div class="listings-meta">
+        <span class="listings-location" id="listings-location" style="display:none;"></span>
+        <span class="listings-sub">4 homes</span>
+      </div>
+    </div>
+
+    <div class="listing-card" data-listing-price="325000">
+      <div class="listing-img">[ Photo ]</div>
+      <div class="listing-body">
+        <div class="listing-price">$325,000</div>
+        <div class="listing-addr">42 Elm Street, Hamden, CT 06514</div>
+        <div class="listing-tags"><span class="listing-tag">3 bed</span><span class="listing-tag">2 bath</span><span class="listing-tag">1,640 sq ft</span><span class="listing-tag">Colonial</span></div>
+        <div class="listing-footer"><span class="listing-est-label">Est. monthly (P&amp;I)</span><span class="est-monthly">—</span></div>
+      </div>
+    </div>
+
+    <div class="listing-card" data-listing-price="415000">
+      <div class="listing-img">[ Photo ]</div>
+      <div class="listing-body">
+        <div class="listing-price">$415,000</div>
+        <div class="listing-addr">84 Maple Ridge Dr, Hamden, CT 06514</div>
+        <div class="listing-tags"><span class="listing-tag">4 bed</span><span class="listing-tag">2.5 bath</span><span class="listing-tag">2,100 sq ft</span><span class="listing-tag">Cape Cod</span></div>
+        <div class="listing-footer"><span class="listing-est-label">Est. monthly (P&amp;I)</span><span class="est-monthly">—</span></div>
+      </div>
+    </div>
+
+    <div class="listing-card" data-listing-price="529000">
+      <div class="listing-img">[ Photo ]</div>
+      <div class="listing-body">
+        <div class="listing-price">$529,000</div>
+        <div class="listing-addr">17 Birchwood Lane, North Haven, CT 06473</div>
+        <div class="listing-tags"><span class="listing-tag">4 bed</span><span class="listing-tag">3 bath</span><span class="listing-tag">2,780 sq ft</span><span class="listing-tag">Ranch</span></div>
+        <div class="listing-footer"><span class="listing-est-label">Est. monthly (P&amp;I)</span><span class="est-monthly">—</span></div>
+      </div>
+    </div>
+
+    <div class="listing-card" data-listing-price="675000">
+      <div class="listing-img">[ Photo ]</div>
+      <div class="listing-body">
+        <div class="listing-price">$675,000</div>
+        <div class="listing-addr">209 Prospect Hill Rd, Woodbridge, CT 06525</div>
+        <div class="listing-tags"><span class="listing-tag">5 bed</span><span class="listing-tag">3.5 bath</span><span class="listing-tag">3,400 sq ft</span><span class="listing-tag">Contemporary</span></div>
+        <div class="listing-footer"><span class="listing-est-label">Est. monthly (P&amp;I)</span><span class="est-monthly">—</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var RATE     = 6.75;
+  var TAX_RATE = 0.011;
+  var INS_ANN  = 1200;
+  var PMI_RATE = 0.005;
+  var TERM     = 30;
+
+  var TIERS = [
+    { key: 'affordable', dti: 0.36 },
+    { key: 'stretch',    dti: 0.43 },
+    { key: 'difficult',  dti: 0.50 },
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Format a raw number as $1,234 for display
+  var fmtFull = function (n) { return '$' + Math.round(n).toLocaleString(); };
+
+  // Format for tier card prices — full dollar with commas, no shortening
+  var fmtPrice = function (n) { return '$' + Math.round(n).toLocaleString(); };
+
+  // Parse a comma-formatted string back to a number
+  var parseVal = function (id) {
+    var raw = $(id).value.replace(/,/g, '').replace(/\$/g, '').trim();
+    return parseFloat(raw) || 0;
+  };
+
+  // Format input field with commas as user types
+  function formatInput(id) {
+    var el = $(id);
+    el.addEventListener('input', function () {
+      // Strip everything except digits and decimal
+      var raw = this.value.replace(/[^0-9.]/g, '');
+      // Split on decimal to preserve it
+      var parts = raw.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      this.value = parts.join('.');
+      calc();
+    });
+  }
+
+  function getPIF() {
+    var r = RATE / 100 / 12, n = TERM * 12;
+    return r === 0 ? 1 / n : (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  }
+
+  // Solve for max home price at a given back-end DTI limit.
+  // Back-end DTI = (housing payment + existing debt) / gross monthly income
+  // Housing payment = P&I + property tax + insurance [+ PMI if dp < 20%]
+  // So: P&I + tax + ins + pmi + debt = dtiLimit * mi
+  //     (price - down)*pif + price*TAX_RATE/12 + INS_ANN/12 + pmi + debt = dtiLimit * mi
+  // Solve for price (two passes: first without PMI, re-solve if PMI applies)
+  function priceAtDTI(dtiLimit, income, debt, down) {
+    var mi    = income / 12;
+    var pif   = getPIF();
+    // Available for housing (P&I + tax + ins) after existing debt
+    var avail = dtiLimit * mi - debt - INS_ANN / 12;
+    // price*[(1-dp_ratio)*pif + TAX_RATE/12] — but dp_ratio = down/price, so
+    // we rearrange: price*(pif + TAX_RATE/12) - down*pif = avail
+    var coeff = pif + TAX_RATE / 12;
+    var price = coeff > 0 ? (avail + down * pif) / coeff : 0;
+    price = Math.max(0, price);
+
+    // If down payment < 20% of solved price, PMI applies — re-solve including it
+    if (price > 0 && down / price < 0.20) {
+      // (price-down)*pif + price*TAX/12 + price*PMI/12 - down*PMI/12 + INS/12 + debt = dtiLimit*mi
+      // price*(pif + TAX/12 + PMI/12) - down*(pif + PMI/12) = dtiLimit*mi - INS/12 - debt
+      var coeff2 = pif + TAX_RATE / 12 + PMI_RATE / 12;
+      var avail2 = dtiLimit * mi - debt - INS_ANN / 12;
+      price = coeff2 > 0 ? (avail2 + down * (pif + PMI_RATE / 12)) / coeff2 : 0;
+      price = Math.max(0, price);
+    }
+    return price;
+  }
+
+  function monthlyPI(price, down) {
+    return Math.max(0, price - down) * getPIF();
+  }
+
+  // Compute true back-end DTI for a given price
+  function calcDTI(price, down, debt, income) {
+    var mi  = income / 12;
+    if (mi <= 0) return 0;
+    var pi  = monthlyPI(price, down);
+    var tax = price * TAX_RATE / 12;
+    var ins = INS_ANN / 12;
+    var pmi = (down / price < 0.20) ? (price - down) * PMI_RATE / 12 : 0;
+    return (pi + tax + ins + pmi + debt) / mi;
+  }
+
+  function calc() {
+    var income = parseVal('ac-income');
+    var debt   = parseVal('ac-debt');
+    var down   = parseVal('ac-down');
+    var mi     = income / 12;
+
+    var prices = {};
+    TIERS.forEach(function (tier) {
+      var price = priceAtDTI(tier.dti, income, debt, down);
+      var pi    = monthlyPI(price, down);
+      prices[tier.key] = price;
+      $('t-' + tier.key + '-price').textContent = price > 0 ? fmtPrice(price) : '—';
+      $('t-' + tier.key + '-pmt').textContent   = price > 0 ? fmtFull(pi) + '/mo' : '—';
+      // DTI label is always fixed — shows the threshold, not the computed value
+    });
+
+    // "Where you land" — compute actual DTI at the user's inputs
+    // Use the affordable price as the reference point for their real DTI
+    var landing = $('ac-landing');
+    if (income <= 0) {
+      landing.style.background = 'var(--greige)';
+      landing.style.color      = 'var(--gray)';
+      landing.style.borderColor = 'var(--card-line)';
+      landing.innerHTML = 'Enter your details above to see your affordability range.';
+    } else {
+      // Find which tier the user naturally falls into based on a neutral reference
+      // We show their actual DTI if they bought at the stretch price
+      var stretchPrice = prices['stretch'];
+      var actualDTI    = stretchPrice > 0 ? calcDTI(stretchPrice, down, debt, income) : 0;
+      var pctStr       = (actualDTI * 100).toFixed(1) + '%';
+
+      if (prices['affordable'] <= 0) {
+        landing.style.background  = '#FCE8D0';
+        landing.style.color       = '#BC5B35';
+        landing.style.borderColor = '#F5C6A0';
+        landing.innerHTML = 'Your inputs are too low to qualify under current assumptions. Try increasing income or down payment.';
+      } else if (actualDTI <= 0.36) {
+        landing.style.background  = '#D4EDE1';
+        landing.style.color       = '#1A6641';
+        landing.style.borderColor = '#A8D9BE';
+        landing.innerHTML = 'At the stretch price, your DTI is <strong>' + pctStr + '</strong> — you\'re comfortably in the <strong>Affordable</strong> range.';
+      } else if (actualDTI <= 0.43) {
+        landing.style.background  = '#D0ECF1';
+        landing.style.color       = '#1A5063';
+        landing.style.borderColor = '#9EBDC2';
+        landing.innerHTML = 'At the stretch price, your DTI is <strong>' + pctStr + '</strong> — you\'re in the <strong>Stretch</strong> range.';
+      } else if (actualDTI <= 0.50) {
+        landing.style.background  = '#FCE8D0';
+        landing.style.color       = '#7A3510';
+        landing.style.borderColor = '#F5C6A0';
+        landing.innerHTML = 'At the stretch price, your DTI is <strong>' + pctStr + '</strong> — this is the <strong>Difficult</strong> range. Consider a larger down payment or reducing existing debt.';
+      } else {
+        landing.style.background  = '#FDDCDC';
+        landing.style.color       = '#7A1010';
+        landing.style.borderColor = '#F5A0A0';
+        landing.innerHTML = 'At the stretch price, your DTI is <strong>' + pctStr + '</strong> — above conventional limits. Reduce debt or increase income before applying.';
+      }
+    }
+
+    window.dispatchEvent(new CustomEvent('affordability-update', {
+      detail: { down: down, rate: RATE, term: TERM }
+    }));
+  }
+
+  // Location → listings label
+  $('ac-location').addEventListener('input', function () {
+    var val = this.value.trim();
+    var el  = $('listings-location');
+    if (el) { el.textContent = val.length >= 3 ? '📍 ' + val : ''; el.style.display = val.length >= 3 ? 'inline-block' : 'none'; }
+  });
+
+  // Wire comma-formatted inputs
+  formatInput('ac-income');
+  formatInput('ac-debt');
+  formatInput('ac-down');
+
+  // Set defaults with commas
+  $('ac-income').value = '95,000';
+  $('ac-debt').value   = '400';
+  $('ac-down').value   = '50,000';
+
+  calc();
+})();
+
+/* ── Listing card listener ── */
+(function () {
+  function calcPI(price, down, rate, term) {
+    var loan = Math.max(0, price - down);
+    var r = rate / 100 / 12, n = term * 12;
+    if (r === 0) return n > 0 ? loan / n : 0;
+    return loan * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  }
+  window.addEventListener('affordability-update', function (e) {
+    document.querySelectorAll('[data-listing-price]').forEach(function (card) {
+      var price = parseFloat(card.dataset.listingPrice);
+      var el    = card.querySelector('.est-monthly');
+      if (!el || isNaN(price)) return;
+      el.textContent = '$' + Math.round(calcPI(price, e.detail.down, e.detail.rate, e.detail.term)).toLocaleString() + '/mo';
+      el.classList.add('updated');
+      setTimeout(function () { el.classList.remove('updated'); }, 600);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
