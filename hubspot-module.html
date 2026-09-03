@@ -1,0 +1,168 @@
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  HOW MUCH HOUSE CAN I AFFORD? — HubSpot Custom HTML Module      ║
+  ║                                                                  ║
+  ║  Paste this into a HubSpot Custom HTML module in Design Manager. ║
+  ║  Add listing-card-listener.js to your listing card template.     ║
+  ║                                                                  ║
+  ║  Each listing card needs:                                        ║
+  ║    data-listing-price="PRICE"  on the container                  ║
+  ║    class="est-monthly"         on the payment element            ║
+  ║                                                                  ║
+  ║  Silent assumptions:                                             ║
+  ║    Rate: 6.75% · Term: 30yr · Tax: 1.1%/yr · Ins: $1,200/yr     ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<style>
+  .ac-wrap { --teal: #31899A; --teal-deep: #2E889B; --teal-soft: #9EBDC2; --greige: #E9E5DF; --card-line: #D8CFC7; --white: #FFFFFF; --taupe: #75665F; --gray: #A6A09D; --amber: #FFC800; --rust: #BC5B35; }
+  .ac-wrap *, .ac-wrap *::before, .ac-wrap *::after { box-sizing: border-box; }
+  .ac-wrap { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .ac-field { margin-bottom: 14px; }
+  .ac-field label { display: block; font-size: 12px; font-weight: 600; color: var(--taupe); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .05em; }
+  .ac-iw { position: relative; }
+  .ac-pre { position: absolute; top: 50%; transform: translateY(-50%); left: 10px; font-size: 13px; color: var(--gray); pointer-events: none; }
+  .ac-iw input
+  .ac-iw input:focus
+  .ac-iw input.pl { padding-left: 22px; }
+  .ac-hint { font-size: 11px; color: var(--gray); margin-top: 3px; line-height: 1.4; }
+  .ac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ac-divider { border: none; border-top: 1.5px solid var(--card-line); margin: 16px 0; }
+  .ac-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .ac-tier { border-radius: 8px; border: 1.5px solid var(--card-line); padding: 12px 10px; background: var(--greige); min-width: 0; overflow: hidden; box-sizing: border-box; }
+  .ac-tier-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; display: inline-block; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+  .ac-tier.affordable .ac-tier-badge { background: #D4EDE1; color: #1A6641; }
+  .ac-tier .ac-tier-badge.stretch    { background: #D0ECF1; color: var(--teal-deep); }
+  .ac-tier.difficult  .ac-tier-badge { background: #FCE8D0; color: var(--rust); }
+  .ac-tier-price { font-size: 15px; font-weight: 700; color: var(--taupe); line-height: 1.2; margin-bottom: 3px; word-break: break-word; overflow-wrap: break-word; }
+  .ac-tier-pmt { font-size: 11px; color: var(--gray); }
+  .ac-tier-dti { font-size: 10px; color: var(--gray); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-line); }
+  .ac-assumptions { margin-top: 12px; font-size: 11px; color: var(--gray); line-height: 1.5; border-top: 1px solid var(--card-line); padding-top: 10px; }
+  .ac-sync-note { margin-top: 12px; background: #EEF6F8; border-radius: 7px; border: 1px solid var(--teal-soft); padding: 9px 12px; font-size: 11px; color: var(--teal-deep); line-height: 1.5; }
+</style>
+
+<div class="ac-wrap">
+  <div class="ac-field">
+    <label for="ac-income">Annual household income</label>
+    <div class="ac-iw"><span class="ac-pre">$</span><input type="text" id="ac-income" class="pl" placeholder="0" /></div>
+    <div class="ac-hint">Total annual income before taxes for you and your household members.</div>
+  </div>
+
+  <div class="ac-grid">
+    <div class="ac-field">
+      <label for="ac-debt">Monthly debt</label>
+      <div class="ac-iw"><span class="ac-pre">$</span><input type="text" id="ac-debt" class="pl" placeholder="0" /></div>
+      <div class="ac-hint">Payments you make for loans or other debt, but not living expenses like rent, groceries, or utilities.</div>
+    </div>
+    <div class="ac-field">
+      <label for="ac-down">Down payment</label>
+      <div class="ac-iw"><span class="ac-pre">$</span><input type="text" id="ac-down" class="pl" placeholder="0" /></div>
+      <div class="ac-hint">Available funds you could use for a down payment.</div>
+    </div>
+  </div>
+
+  <div class="ac-divider"></div>
+
+  <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--gray);margin-bottom:8px;">Estimated buying power</div>
+
+  <div class="ac-tiers">
+    <div class="ac-tier affordable">
+      <div class="ac-tier-badge">Affordable</div>
+      <div class="ac-tier-price" id="t-affordable-price">—</div>
+      <div class="ac-tier-pmt"   id="t-affordable-pmt">—</div>
+      <div class="ac-tier-dti">Up to 36% DTI</div>
+    </div>
+    <div class="ac-tier">
+      <div class="ac-tier-badge stretch">Stretch</div>
+      <div class="ac-tier-price" id="t-stretch-price">—</div>
+      <div class="ac-tier-pmt"   id="t-stretch-pmt">—</div>
+      <div class="ac-tier-dti">Up to 43% DTI</div>
+    </div>
+    <div class="ac-tier difficult">
+      <div class="ac-tier-badge">Difficult</div>
+      <div class="ac-tier-price" id="t-difficult-price">—</div>
+      <div class="ac-tier-pmt"   id="t-difficult-pmt">—</div>
+      <div class="ac-tier-dti">Up to 50% DTI</div>
+    </div>
+  </div>
+  <div class="ac-assumptions">Assumes 30-yr fixed at 6.75%, 1.1% annual property tax, $1,200/yr home insurance.</div>
+
+</div>
+
+<script>
+(function () {
+  var RATE = 6.75, TAX_RATE = 0.011, INS_ANN = 1200, PMI_RATE = 0.005, TERM = 30;
+  var TIERS = [{ key: 'affordable', dti: 0.36 }, { key: 'stretch', dti: 0.43 }, { key: 'difficult', dti: 0.50 }];
+  var $ = function (id) { return document.getElementById(id); };
+  var fmtFull  = function (n) { return '$' + Math.round(n).toLocaleString(); };
+  var fmtPrice = function (n) {
+    n = Math.round(n);
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+    if (n >= 1000)    return '$' + Math.round(n / 1000) + 'k';
+    return '$' + n;
+  };
+  var parseVal = function (id) { return parseFloat($(id).value.replace(/[^0-9.]/g, '')) || 0; };
+
+  function formatInput(id) {
+    $(id).addEventListener('input', function () {
+      var raw = this.value.replace(/[^0-9.]/g, '');
+      var parts = raw.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      this.value = parts.join('.');
+      calc();
+    });
+  }
+
+  function getPIF() { var r = RATE/100/12, n = TERM*12; return r===0 ? 1/n : (r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1); }
+
+  function priceAtDTI(dtiLimit, income, debt, down) {
+    var mi = income/12, pif = getPIF();
+    var avail = dtiLimit*mi - debt - INS_ANN/12;
+    var coeff = pif + TAX_RATE/12;
+    var price = coeff > 0 ? (avail + down*pif)/coeff : 0;
+    price = Math.max(0, price);
+    if (price > 0 && down/price < 0.20) {
+      var c2 = pif + TAX_RATE/12 + PMI_RATE/12;
+      price = Math.max(0, (dtiLimit*mi - debt - INS_ANN/12 + down*(pif+PMI_RATE/12)) / c2);
+    }
+    return price;
+  }
+
+  function monthlyPI(price, down) { return Math.max(0, price-down)*getPIF(); }
+
+  function calcDTI(price, down, debt, income) {
+    var mi = income/12; if (mi <= 0) return 0;
+    var pi = monthlyPI(price, down), tax = price*TAX_RATE/12, ins = INS_ANN/12;
+    var pmi = (down/price < 0.20) ? (price-down)*PMI_RATE/12 : 0;
+    return (pi + tax + ins + pmi + debt) / mi;
+  }
+
+  function calc() {
+    var income = parseVal('ac-income'), debt = parseVal('ac-debt'), down = parseVal('ac-down');
+    var prices = {};
+    TIERS.forEach(function (tier) {
+      var price = priceAtDTI(tier.dti, income, debt, down);
+      var pi    = monthlyPI(price, down);
+      prices[tier.key] = price;
+      $('t-'+tier.key+'-price').textContent = price > 0 ? fmtPrice(price) : '—';
+      $('t-'+tier.key+'-pmt').textContent   = price > 0 ? fmtFull(pi)+'/mo' : '—';
+    });
+    if (income <= 0) {
+      landing.style.cssText = 'background:#E9E5DF;color:#A6A09D;border-color:#D8CFC7;';
+      landing.innerHTML = 'Enter your details above to see your affordability range.';
+    } else if (prices['affordable'] <= 0) {
+      landing.style.cssText = 'background:#FCE8D0;color:#7A3510;border-color:#F5C6A0;';
+      landing.innerHTML = 'Your inputs are too low to qualify under current assumptions. Try increasing income or down payment.';
+    } else {
+
+    window.dispatchEvent(new CustomEvent('affordability-update', { detail: { down: down, rate: RATE, term: TERM } }));
+  }
+
+  formatInput('ac-income');
+  formatInput('ac-debt');
+  formatInput('ac-down');
+  $('ac-income').value = '95,000';
+  $('ac-debt').value   = '400';
+  $('ac-down').value   = '50,000';
+  calc();
+})();
+</script>
