@@ -243,12 +243,7 @@
   var fmtFull = function (n) { return '$' + Math.round(n).toLocaleString(); };
 
   // Format for tier card prices — full dollar with commas, no shortening
-  var fmtPrice = function (n) {
-    n = Math.round(n);
-    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
-    if (n >= 1000)    return '$' + Math.round(n / 1000) + 'k';
-    return '$' + n;
-  };
+  var fmtPrice = function (n) { return '$' + Math.round(n).toLocaleString(); };
 
   // Parse a comma-formatted string back to a number
   var parseVal = function (id) {

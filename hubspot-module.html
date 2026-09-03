@@ -94,12 +94,7 @@
   var TIERS = [{ key: 'affordable', dti: 0.36 }, { key: 'stretch', dti: 0.43 }, { key: 'difficult', dti: 0.50 }];
   var $ = function (id) { return document.getElementById(id); };
   var fmtFull  = function (n) { return '$' + Math.round(n).toLocaleString(); };
-  var fmtPrice = function (n) {
-    n = Math.round(n);
-    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
-    if (n >= 1000)    return '$' + Math.round(n / 1000) + 'k';
-    return '$' + n;
-  };
+  var fmtPrice = function (n) { return '$' + Math.round(n).toLocaleString(); };
   var parseVal = function (id) { return parseFloat($(id).value.replace(/[^0-9.]/g, '')) || 0; };
 
   function formatInput(id) {
