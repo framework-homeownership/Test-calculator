@@ -48,13 +48,13 @@
     .ac-divider { border: none; border-top: 1.5px solid var(--card-line); margin: 16px 0; }
 
     /* Tier cards */
-    .ac-tiers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .ac-tier { border-radius: 8px; border: 1.5px solid var(--card-line); padding: 12px 10px; background: var(--greige); }
-    .ac-tier-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; display: inline-block; padding: 2px 8px; border-radius: 4px; }
+    .ac-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .ac-tier { border-radius: 8px; border: 1.5px solid var(--card-line); padding: 12px 10px; background: var(--greige); min-width: 0; overflow: hidden; box-sizing: border-box; }
+    .ac-tier-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; display: inline-block; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
     .ac-tier.affordable .ac-tier-badge { background: #D4EDE1; color: #1A6641; }
     .ac-tier .ac-tier-badge.stretch   { background: #D0ECF1; color: var(--teal-deep); }
     .ac-tier.difficult  .ac-tier-badge { background: #FCE8D0; color: var(--rust); }
-    .ac-tier-price { font-size: 18px; font-weight: 700; color: var(--taupe); line-height: 1.1; margin-bottom: 3px; }
+    .ac-tier-price { font-size: 15px; font-weight: 700; color: var(--taupe); line-height: 1.2; margin-bottom: 3px; word-break: break-word; overflow-wrap: break-word; }
     .ac-tier-pmt { font-size: 11px; color: var(--gray); }
     .ac-tier-dti { font-size: 10px; color: var(--gray); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-line); }
 
@@ -243,7 +243,12 @@
   var fmtFull = function (n) { return '$' + Math.round(n).toLocaleString(); };
 
   // Format for tier card prices — full dollar with commas, no shortening
-  var fmtPrice = function (n) { return '$' + Math.round(n).toLocaleString(); };
+  var fmtPrice = function (n) {
+    n = Math.round(n);
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+    if (n >= 1000)    return '$' + Math.round(n / 1000) + 'k';
+    return '$' + n;
+  };
 
   // Parse a comma-formatted string back to a number
   var parseVal = function (id) {
