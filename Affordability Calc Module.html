@@ -43,7 +43,7 @@
   /* DTI tooltip */
   .ac-dti-tip { position: relative; display: inline-flex; align-items: center; }
   .ac-dti-tip-icon { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; background: var(--gray); color: var(--white); border-radius: 50%; font-size: 8px; font-weight: 700; cursor: default; flex-shrink: 0; line-height: 1; }
-  .ac-dti-tip-bubble { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: 200px; background: var(--taupe); color: var(--white); font-size: 10px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; z-index: 100; pointer-events: none; white-space: normal; }
+  .ac-dti-tip-bubble { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: 160px; background: var(--taupe); color: var(--white); font-size: 11px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; z-index: 100; pointer-events: none; white-space: normal; }
   .ac-dti-tip-bubble::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--taupe); }
   .ac-dti-tip:hover .ac-dti-tip-bubble,
   .ac-dti-tip:focus .ac-dti-tip-bubble { display: block; }
@@ -93,7 +93,7 @@
         <span>Up to 36% DTI</span>
         <span class="ac-dti-tip">
           <span class="ac-dti-tip-icon">i</span>
-          <span class="ac-dti-tip-bubble">DTI (Debt-to-Income) is your total monthly debt payments — including your new mortgage — divided by your gross monthly income. Lenders use it to gauge how much of your paycheck goes to debt. 36% or below is considered comfortable by most lenders.</span>
+          <span class="ac-dti-tip-bubble">DTI (Debt-to-Income): total monthly debt ÷ gross monthly income. 36% or below is considered comfortable by most lenders.</span>
         </span>
       </div>
     </div>
@@ -111,7 +111,7 @@
         <span>Up to 43% DTI</span>
         <span class="ac-dti-tip">
           <span class="ac-dti-tip-icon">i</span>
-          <span class="ac-dti-tip-bubble">DTI (Debt-to-Income) is your total monthly debt payments — including your new mortgage — divided by your gross monthly income. 43% is often the maximum for conventional loan approval, but leaves less room for unexpected expenses.</span>
+          <span class="ac-dti-tip-bubble">DTI (Debt-to-Income): total monthly debt ÷ gross monthly income. 43% is typically the max for conventional loan approval.</span>
         </span>
       </div>
     </div>
@@ -129,7 +129,7 @@
         <span>Up to 50% DTI</span>
         <span class="ac-dti-tip">
           <span class="ac-dti-tip-icon">i</span>
-          <span class="ac-dti-tip-bubble">DTI (Debt-to-Income) is your total monthly debt payments — including your new mortgage — divided by your gross monthly income. Above 43% is considered high-risk by most lenders and may require special loan programs or a larger down payment.</span>
+          <span class="ac-dti-tip-bubble">DTI (Debt-to-Income): total monthly debt ÷ gross monthly income. Above 43% is high-risk and may require special loan programs.</span>
         </span>
       </div>
     </div>
@@ -138,7 +138,7 @@
   <div class="ac-disclosure">
     <button class="ac-disclosure-toggle" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ What is calculated?':'▼ What is calculated?';">▼ What is calculated?</button>
     <div class="ac-disclosure-body">
-      These are estimates, not a loan offer or pre-approval. Prices assume a 30-year fixed loan at 6.75%, 1.1% property tax, $1,200/yr insurance, and PMI of 0.5% of the loan per year when you put down less than 20%. The monthly amount shown is your estimated full housing payment (principal &amp; interest + property tax + homeowners insurance, plus PMI if applicable) — sometimes called PITI. Actual rates, taxes, insurance premiums, and closing costs will vary. HOA fees, maintenance, and repairs are not included. Closing cost estimate of 3% is a general approximation; your actual costs may be higher or lower depending on location, loan type, and lender. This tool is for educational purposes only. Consult a licensed mortgage professional before making any financial decisions.
+      These are estimates, not a loan offer or pre-approval. Prices assume a 30-year fixed loan at 6.75%, 1.1% property tax, $1,200/yr insurance, and PMI of 0.5% of the loan per year when you put down less than 20%. The monthly amount shown is an estimated PITI payment (principal &amp; interest + property tax + homeowners insurance, plus PMI if applicable). Actual rates, taxes, insurance premiums, and closing costs will vary. HOA fees, maintenance, and repairs are not included. Closing cost estimate of 3% is a general approximation; your actual costs may be higher or lower depending on location, loan type, and lender. This tool is for educational purposes only. Consult a licensed mortgage professional before making any financial decisions.
     </div>
   </div>
 
