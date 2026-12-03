@@ -11,6 +11,7 @@
   ║                                                                  ║
   ║  Silent assumptions:                                             ║
   ║    Rate: 6.75% · Term: 30yr · Tax: 1.1%/yr · Ins: $1,200/yr     ║
+  ║    PMI: 0.5%/yr of loan when down < 20%                         ║
   ╚══════════════════════════════════════════════════════════════════╝
 -->
 <style>
@@ -21,8 +22,8 @@
   .ac-field label { display: block; font-size: 12px; font-weight: 600; color: var(--taupe); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .05em; }
   .ac-iw { position: relative; }
   .ac-pre { position: absolute; top: 50%; transform: translateY(-50%); left: 10px; font-size: 13px; color: var(--gray); pointer-events: none; }
-  .ac-iw input
-  .ac-iw input:focus
+  .ac-iw input { width: 100%; padding: 9px 10px; border: 1.5px solid var(--card-line); border-radius: 7px; font-size: 14px; color: var(--taupe); background: var(--white); -webkit-appearance: none; appearance: none; transition: border-color .15s; font-family: inherit; }
+  .ac-iw input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(49,137,154,.15); }
   .ac-iw input.pl { padding-left: 22px; }
   .ac-hint { font-size: 11px; color: var(--gray); margin-top: 3px; line-height: 1.4; }
   .ac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -34,10 +35,23 @@
   .ac-tier .ac-tier-badge.stretch    { background: #D0ECF1; color: var(--teal-deep); }
   .ac-tier.difficult  .ac-tier-badge { background: #FCE8D0; color: var(--rust); }
   .ac-tier-price { font-size: 15px; font-weight: 700; color: var(--taupe); line-height: 1.2; margin-bottom: 3px; word-break: break-word; overflow-wrap: break-word; }
-  .ac-tier-pmt { font-size: 11px; color: var(--gray); }
-  .ac-tier-dti { font-size: 10px; color: var(--gray); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-line); }
-  .ac-assumptions { margin-top: 12px; font-size: 11px; color: var(--gray); line-height: 1.5; border-top: 1px solid var(--card-line); padding-top: 10px; }
-  .ac-sync-note { margin-top: 12px; background: #EEF6F8; border-radius: 7px; border: 1px solid var(--teal-soft); padding: 9px 12px; font-size: 11px; color: var(--teal-deep); line-height: 1.5; }
+  .ac-tier-pmt { font-size: 11px; color: var(--gray); margin-bottom: 2px; }
+  .ac-tier-ctc { font-size: 10px; color: var(--gray); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-line); }
+  .ac-tier-ctc-row { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 2px; }
+  .ac-tier-ctc-total { font-size: 10px; font-weight: 700; color: var(--taupe); display: flex; justify-content: space-between; gap: 4px; margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--card-line); }
+  .ac-tier-dti-row { font-size: 10px; color: var(--gray); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-line); display: flex; align-items: center; gap: 4px; position: relative; }
+  /* DTI tooltip */
+  .ac-dti-tip { position: relative; display: inline-flex; align-items: center; }
+  .ac-dti-tip-icon { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; background: var(--gray); color: var(--white); border-radius: 50%; font-size: 8px; font-weight: 700; cursor: default; flex-shrink: 0; line-height: 1; }
+  .ac-dti-tip-bubble { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: 200px; background: var(--taupe); color: var(--white); font-size: 10px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; z-index: 100; pointer-events: none; white-space: normal; }
+  .ac-dti-tip-bubble::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--taupe); }
+  .ac-dti-tip:hover .ac-dti-tip-bubble,
+  .ac-dti-tip:focus .ac-dti-tip-bubble { display: block; }
+  /* Disclosure */
+  .ac-disclosure { margin-top: 14px; border-top: 1px solid var(--card-line); padding-top: 10px; }
+  .ac-disclosure-toggle { background: none; border: none; padding: 0; font-size: 11px; color: var(--teal); cursor: pointer; font-family: inherit; text-decoration: underline; }
+  .ac-disclosure-body { display: none; font-size: 10px; color: var(--gray); line-height: 1.6; margin-top: 8px; }
+  .ac-disclosure-body.open { display: block; }
 </style>
 
 <div class="ac-wrap">
@@ -65,36 +79,78 @@
   <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--gray);margin-bottom:8px;">Estimated buying power</div>
 
   <div class="ac-tiers">
+    <!-- Affordable -->
     <div class="ac-tier affordable">
       <div class="ac-tier-badge">Affordable</div>
       <div class="ac-tier-price" id="t-affordable-price">—</div>
       <div class="ac-tier-pmt"   id="t-affordable-pmt">—</div>
-      <div class="ac-tier-dti">Up to 36% DTI</div>
+      <div class="ac-tier-ctc" id="t-affordable-ctc" style="display:none;">
+        <div class="ac-tier-ctc-row"><span>Down payment</span><span id="t-affordable-ctc-down">—</span></div>
+        <div class="ac-tier-ctc-row"><span>Closing costs (est. 3%)</span><span id="t-affordable-ctc-cc">—</span></div>
+        <div class="ac-tier-ctc-total"><span>Cash to close</span><span id="t-affordable-ctc-total">—</span></div>
+      </div>
+      <div class="ac-tier-dti-row">
+        <span>Up to 36% DTI</span>
+        <span class="ac-dti-tip">
+          <span class="ac-dti-tip-icon">i</span>
+          <span class="ac-dti-tip-bubble">DTI (Debt-to-Income) is your total monthly debt payments — including your new mortgage — divided by your gross monthly income. Lenders use it to gauge how much of your paycheck goes to debt. 36% or below is considered comfortable by most lenders.</span>
+        </span>
+      </div>
     </div>
+    <!-- Stretch -->
     <div class="ac-tier">
       <div class="ac-tier-badge stretch">Stretch</div>
       <div class="ac-tier-price" id="t-stretch-price">—</div>
       <div class="ac-tier-pmt"   id="t-stretch-pmt">—</div>
-      <div class="ac-tier-dti">Up to 43% DTI</div>
+      <div class="ac-tier-ctc" id="t-stretch-ctc" style="display:none;">
+        <div class="ac-tier-ctc-row"><span>Down payment</span><span id="t-stretch-ctc-down">—</span></div>
+        <div class="ac-tier-ctc-row"><span>Closing costs (est. 3%)</span><span id="t-stretch-ctc-cc">—</span></div>
+        <div class="ac-tier-ctc-total"><span>Cash to close</span><span id="t-stretch-ctc-total">—</span></div>
+      </div>
+      <div class="ac-tier-dti-row">
+        <span>Up to 43% DTI</span>
+        <span class="ac-dti-tip">
+          <span class="ac-dti-tip-icon">i</span>
+          <span class="ac-dti-tip-bubble">DTI (Debt-to-Income) is your total monthly debt payments — including your new mortgage — divided by your gross monthly income. 43% is often the maximum for conventional loan approval, but leaves less room for unexpected expenses.</span>
+        </span>
+      </div>
     </div>
+    <!-- Difficult -->
     <div class="ac-tier difficult">
       <div class="ac-tier-badge">Difficult</div>
       <div class="ac-tier-price" id="t-difficult-price">—</div>
       <div class="ac-tier-pmt"   id="t-difficult-pmt">—</div>
-      <div class="ac-tier-dti">Up to 50% DTI</div>
+      <div class="ac-tier-ctc" id="t-difficult-ctc" style="display:none;">
+        <div class="ac-tier-ctc-row"><span>Down payment</span><span id="t-difficult-ctc-down">—</span></div>
+        <div class="ac-tier-ctc-row"><span>Closing costs (est. 3%)</span><span id="t-difficult-ctc-cc">—</span></div>
+        <div class="ac-tier-ctc-total"><span>Cash to close</span><span id="t-difficult-ctc-total">—</span></div>
+      </div>
+      <div class="ac-tier-dti-row">
+        <span>Up to 50% DTI</span>
+        <span class="ac-dti-tip">
+          <span class="ac-dti-tip-icon">i</span>
+          <span class="ac-dti-tip-bubble">DTI (Debt-to-Income) is your total monthly debt payments — including your new mortgage — divided by your gross monthly income. Above 43% is considered high-risk by most lenders and may require special loan programs or a larger down payment.</span>
+        </span>
+      </div>
     </div>
   </div>
-  <div class="ac-assumptions">Assumes 30-yr fixed at 6.75%, 1.1% annual property tax, $1,200/yr home insurance.</div>
+
+  <div class="ac-disclosure">
+    <button class="ac-disclosure-toggle" onclick="this.nextElementSibling.classList.toggle('open');this.textContent=this.nextElementSibling.classList.contains('open')?'▲ Hide fine print':'▼ Show fine print';">▼ Show fine print</button>
+    <div class="ac-disclosure-body">
+      These are estimates, not a loan offer or pre-approval. Prices assume a 30-year fixed loan at 6.75%, 1.1% property tax, $1,200/yr insurance, and PMI of 0.5% of the loan per year when you put down less than 20%. The monthly amount shown is your estimated full housing payment (principal &amp; interest + property tax + homeowners insurance, plus PMI if applicable) — sometimes called PITI. Actual rates, taxes, insurance premiums, and closing costs will vary. HOA fees, maintenance, and repairs are not included. Closing cost estimate of 3% is a general approximation; your actual costs may be higher or lower depending on location, loan type, and lender. This tool is for educational purposes only. Consult a licensed mortgage professional before making any financial decisions.
+    </div>
+  </div>
 
 </div>
 
 <script>
 (function () {
   var RATE = 6.75, TAX_RATE = 0.011, INS_ANN = 1200, PMI_RATE = 0.005, TERM = 30;
+  var CLOSE_RATE = 0.03;
   var TIERS = [{ key: 'affordable', dti: 0.36 }, { key: 'stretch', dti: 0.43 }, { key: 'difficult', dti: 0.50 }];
   var $ = function (id) { return document.getElementById(id); };
-  var fmtFull  = function (n) { return '$' + Math.round(n).toLocaleString(); };
-  var fmtPrice = function (n) { return '$' + Math.round(n).toLocaleString(); };
+  var fmt = function (n) { return '$' + Math.round(n).toLocaleString(); };
   var parseVal = function (id) { return parseFloat($(id).value.replace(/[^0-9.]/g, '')) || 0; };
 
   function formatInput(id) {
@@ -122,34 +178,43 @@
     return price;
   }
 
-  function monthlyPI(price, down) { return Math.max(0, price-down)*getPIF(); }
-
-  function calcDTI(price, down, debt, income) {
-    var mi = income/12; if (mi <= 0) return 0;
-    var pi = monthlyPI(price, down), tax = price*TAX_RATE/12, ins = INS_ANN/12;
-    var pmi = (down/price < 0.20) ? (price-down)*PMI_RATE/12 : 0;
-    return (pi + tax + ins + pmi + debt) / mi;
+  function monthlyPITI(price, down) {
+    if (price <= 0) return 0;
+    var pi  = Math.max(0, price - down) * getPIF();
+    var tax = price * TAX_RATE / 12;
+    var ins = INS_ANN / 12;
+    var pmi = (down / price < 0.20) ? Math.max(0, price - down) * PMI_RATE / 12 : 0;
+    return pi + tax + ins + pmi;
   }
 
   function calc() {
     var income = parseVal('ac-income'), debt = parseVal('ac-debt'), down = parseVal('ac-down');
-    var prices = {};
     TIERS.forEach(function (tier) {
       var price = priceAtDTI(tier.dti, income, debt, down);
-      var pi    = monthlyPI(price, down);
-      prices[tier.key] = price;
-      $('t-'+tier.key+'-price').textContent = price > 0 ? fmtPrice(price) : '—';
-      $('t-'+tier.key+'-pmt').textContent   = price > 0 ? fmtFull(pi)+'/mo' : '—';
-    });
-    if (income <= 0) {
-      landing.style.cssText = 'background:#E9E5DF;color:#A6A09D;border-color:#D8CFC7;';
-      landing.innerHTML = 'Enter your details above to see your affordability range.';
-    } else if (prices['affordable'] <= 0) {
-      landing.style.cssText = 'background:#FCE8D0;color:#7A3510;border-color:#F5C6A0;';
-      landing.innerHTML = 'Your inputs are too low to qualify under current assumptions. Try increasing income or down payment.';
-    } else {
+      var piti  = monthlyPITI(price, down);
+      var cc    = price * CLOSE_RATE;
+      var ctc   = down + cc;
+      var key   = tier.key;
 
-    window.dispatchEvent(new CustomEvent('affordability-update', { detail: { down: down, rate: RATE, term: TERM } }));
+      $(('t-'+key+'-price')).textContent = price > 0 ? fmt(price) : '—';
+      $(('t-'+key+'-pmt')).textContent   = price > 0 ? fmt(piti)+'/mo est.' : '—';
+
+      var ctcEl = $(('t-'+key+'-ctc'));
+      if (price > 0) {
+        $(('t-'+key+'-ctc-down')).textContent  = fmt(down);
+        $(('t-'+key+'-ctc-cc')).textContent    = fmt(cc);
+        $(('t-'+key+'-ctc-total')).textContent = fmt(ctc);
+        ctcEl.style.display = '';
+      } else {
+        ctcEl.style.display = 'none';
+      }
+    });
+
+    var message = { type: 'affordability-update', down: down, rate: RATE, term: TERM };
+    window.dispatchEvent(new CustomEvent('affordability-update', { detail: message }));
+    if (window.parent !== window) {
+      window.parent.postMessage(message, '*');
+    }
   }
 
   formatInput('ac-income');
