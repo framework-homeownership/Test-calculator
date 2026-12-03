@@ -1,0 +1,395 @@
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  LISTING PAYMENT CALCULATOR — Collapsible section               ║
+  ║                                                                  ║
+  ║  Drop this inside a listing detail page, below the property     ║
+  ║  data section. Each accordion row is independently collapsible. ║
+  ║                                                                  ║
+  ║  Standalone demo — integrate into your listing template as      ║
+  ║  needed. No external dependencies.                               ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listing Payment Calculator — Pretium</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --teal:      #31899A;
+      --teal-deep: #2E889B;
+      --teal-soft: #9EBDC2;
+      --greige:    #E9E5DF;
+      --card-line: #D8CFC7;
+      --white:     #FFFFFF;
+      --taupe:     #75665F;
+      --gray:      #A6A09D;
+      --rust:      #BC5B35;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--greige); color: var(--taupe); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; }
+
+    /* ── Card shell (simulates listing card context) ── */
+    .lpc-card { background: var(--white); border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.1); width: 100%; max-width: 540px; overflow: hidden; }
+    .lpc-card-header { background: var(--teal); color: var(--white); padding: 14px 18px; }
+    .lpc-card-header-price { font-size: 22px; font-weight: 700; }
+    .lpc-card-header-addr  { font-size: 13px; opacity: .85; margin-top: 2px; }
+
+    /* ── Payment summary bar ── */
+    .lpc-summary { padding: 18px 18px 14px; border-bottom: 1.5px solid var(--card-line); }
+    .lpc-summary-label { font-size: 11px; color: var(--gray); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin-bottom: 4px; }
+    .lpc-summary-amount { font-size: 28px; font-weight: 700; color: var(--taupe); line-height: 1; }
+
+    /* ── Accordion rows ── */
+    .lpc-row { border-bottom: 1px solid var(--card-line); }
+    .lpc-row:last-child { border-bottom: none; }
+    .lpc-row-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; cursor: pointer; user-select: none; }
+    .lpc-row-header:hover { background: #faf9f7; }
+    .lpc-row-title { font-size: 14px; color: var(--taupe); display: flex; align-items: center; gap: 8px; }
+    .lpc-row-right { display: flex; align-items: center; gap: 10px; }
+    .lpc-row-amount { font-size: 14px; font-weight: 600; color: var(--taupe); }
+    .lpc-chevron { font-size: 11px; color: var(--gray); transition: transform .2s; }
+    .lpc-row.open .lpc-chevron { transform: rotate(180deg); }
+    .lpc-row-body { display: none; padding: 0 18px 16px; background: #faf9f7; }
+    .lpc-row.open .lpc-row-body { display: block; }
+
+    /* ── Fields inside rows ── */
+    .lpc-field { margin-top: 12px; }
+    .lpc-field label { display: block; font-size: 11px; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+    .lpc-field-row { display: grid; gap: 8px; }
+    .lpc-field-row.two { grid-template-columns: 1fr 1fr; }
+    .lpc-field-row.three { grid-template-columns: 1fr auto auto; align-items: end; }
+    .lpc-iw { position: relative; }
+    .lpc-pre { position: absolute; top: 50%; transform: translateY(-50%); left: 10px; font-size: 13px; color: var(--gray); pointer-events: none; }
+    .lpc-suf { position: absolute; top: 50%; transform: translateY(-50%); right: 10px; font-size: 13px; color: var(--gray); pointer-events: none; }
+    .lpc-iw input, .lpc-select { width: 100%; padding: 8px 10px; border: 1.5px solid var(--card-line); border-radius: 7px; font-size: 14px; color: var(--taupe); background: var(--white); font-family: inherit; -webkit-appearance: none; appearance: none; transition: border-color .15s; }
+    .lpc-iw input:focus, .lpc-select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(49,137,154,.15); }
+    .lpc-iw input.pl { padding-left: 22px; }
+    .lpc-iw input.pr { padding-right: 28px; }
+    .lpc-hint { font-size: 11px; color: var(--gray); margin-top: 6px; line-height: 1.4; }
+    .lpc-checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer; font-size: 13px; color: var(--taupe); }
+    .lpc-checkbox-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; }
+
+    /* ── Closing costs note ── */
+    .lpc-cc-note { font-size: 11px; color: var(--gray); margin-top: 8px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<div class="lpc-card">
+
+  <!-- Mock listing header -->
+  <div class="lpc-card-header">
+    <div class="lpc-card-header-price">$585,000</div>
+    <div class="lpc-card-header-addr">123 Maple Street, New Haven, CT 06511 · 4 bed · 3 bath · 2,400 sq ft</div>
+  </div>
+
+  <!-- Payment summary -->
+  <div class="lpc-summary">
+    <div class="lpc-summary-label">Estimated monthly payment</div>
+    <div class="lpc-summary-amount" id="lpc-total">—</div>
+  </div>
+
+  <!-- ── P&I row ── -->
+  <div class="lpc-row open" id="row-pi">
+    <div class="lpc-row-header" onclick="toggleRow('row-pi')">
+      <span class="lpc-row-title">Principal &amp; interest</span>
+      <span class="lpc-row-right">
+        <span class="lpc-row-amount" id="lpc-pi-amt">—</span>
+        <span class="lpc-chevron">▼</span>
+      </span>
+    </div>
+    <div class="lpc-row-body">
+      <div class="lpc-field">
+        <label>Home price</label>
+        <div class="lpc-iw"><span class="lpc-pre">$</span><input type="text" id="lpc-price" class="pl" placeholder="0" /></div>
+      </div>
+      <div class="lpc-field-row two" style="margin-top:12px;">
+        <div class="lpc-field" style="margin-top:0;">
+          <label>Down payment</label>
+          <div class="lpc-iw"><span class="lpc-pre">$</span><input type="text" id="lpc-down" class="pl" placeholder="0" /></div>
+        </div>
+        <div class="lpc-field" style="margin-top:0;">
+          <label>&nbsp;</label>
+          <div class="lpc-iw"><input type="text" id="lpc-down-pct" class="pr" placeholder="0" /><span class="lpc-suf">%</span></div>
+        </div>
+      </div>
+      <div class="lpc-field">
+        <label>Loan program</label>
+        <select class="lpc-select" id="lpc-program">
+          <option value="30fixed">30-year fixed</option>
+          <option value="15fixed">15-year fixed</option>
+          <option value="51arm">5/1 ARM</option>
+        </select>
+      </div>
+      <div class="lpc-field">
+        <label>Interest rate</label>
+        <div class="lpc-iw"><input type="text" id="lpc-rate" class="pr" placeholder="0.000" /><span class="lpc-suf">%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Closing costs row ── -->
+  <div class="lpc-row" id="row-cc">
+    <div class="lpc-row-header" onclick="toggleRow('row-cc')">
+      <span class="lpc-row-title">Est. closing costs</span>
+      <span class="lpc-row-right">
+        <span class="lpc-row-amount" id="lpc-cc-amt">—</span>
+        <span class="lpc-chevron">▼</span>
+      </span>
+    </div>
+    <div class="lpc-row-body">
+      <p class="lpc-cc-note">Estimated at 2% of the home price. This is a general approximation — actual closing costs vary by location, loan type, and lender.</p>
+      <div class="lpc-field">
+        <label>Estimated closing costs</label>
+        <div class="lpc-iw"><span class="lpc-pre">$</span><input type="text" id="lpc-cc" class="pl" placeholder="0" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Mortgage insurance row ── -->
+  <div class="lpc-row" id="row-pmi">
+    <div class="lpc-row-header" onclick="toggleRow('row-pmi')">
+      <span class="lpc-row-title">Mortgage insurance</span>
+      <span class="lpc-row-right">
+        <span class="lpc-row-amount" id="lpc-pmi-amt">—</span>
+        <span class="lpc-chevron">▼</span>
+      </span>
+    </div>
+    <div class="lpc-row-body">
+      <label class="lpc-checkbox-row">
+        <input type="checkbox" id="lpc-pmi-on" checked />
+        Include mortgage insurance
+      </label>
+      <p class="lpc-hint" style="margin-top:6px;">Mortgage insurance is usually required for down payments below 20%.</p>
+      <div class="lpc-field" id="lpc-pmi-rate-field">
+        <label>PMI rate</label>
+        <div class="lpc-iw"><input type="text" id="lpc-pmi-rate" class="pr" placeholder="0.500" /><span class="lpc-suf">%</span></div>
+        <div class="lpc-hint">Annual % of loan amount.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Property taxes row ── -->
+  <div class="lpc-row" id="row-tax">
+    <div class="lpc-row-header" onclick="toggleRow('row-tax')">
+      <span class="lpc-row-title">Property taxes</span>
+      <span class="lpc-row-right">
+        <span class="lpc-row-amount" id="lpc-tax-amt">—</span>
+        <span class="lpc-chevron">▼</span>
+      </span>
+    </div>
+    <div class="lpc-row-body">
+      <p class="lpc-hint" style="margin-top:0;">Pre-filled with a national average. Update with the local tax rate for a more accurate estimate.</p>
+      <div class="lpc-field">
+        <label>Tax rate</label>
+        <div class="lpc-field-row three">
+          <div style="font-size:13px;color:var(--gray);padding-top:10px;">Home price &nbsp;×</div>
+          <div class="lpc-iw"><input type="text" id="lpc-tax-rate" class="pr" style="width:80px;" placeholder="1.100" /><span class="lpc-suf">%</span></div>
+          <div style="font-size:13px;color:var(--gray);padding-top:10px;" id="lpc-tax-annual">&nbsp;</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Home insurance row ── -->
+  <div class="lpc-row" id="row-ins">
+    <div class="lpc-row-header" onclick="toggleRow('row-ins')">
+      <span class="lpc-row-title">Home insurance</span>
+      <span class="lpc-row-right">
+        <span class="lpc-row-amount" id="lpc-ins-amt">—</span>
+        <span class="lpc-chevron">▼</span>
+      </span>
+    </div>
+    <div class="lpc-row-body">
+      <p class="lpc-hint" style="margin-top:0;">Most lenders require homeowners insurance. Enter your annual premium below.</p>
+      <div class="lpc-field">
+        <label>Annual premium</label>
+        <div class="lpc-iw"><span class="lpc-pre">$</span><input type="text" id="lpc-ins" class="pl" placeholder="0" /><span class="lpc-suf">/year</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HOA row ── -->
+  <div class="lpc-row" id="row-hoa">
+    <div class="lpc-row-header" onclick="toggleRow('row-hoa')">
+      <span class="lpc-row-title">HOA fees</span>
+      <span class="lpc-row-right">
+        <span class="lpc-row-amount" id="lpc-hoa-amt">N/A</span>
+        <span class="lpc-chevron">▼</span>
+      </span>
+    </div>
+    <div class="lpc-row-body">
+      <p class="lpc-hint" style="margin-top:0;">Some properties require monthly HOA dues. Enter $0 if not applicable.</p>
+      <div class="lpc-field">
+        <label>Monthly HOA fee</label>
+        <div class="lpc-iw"><span class="lpc-pre">$</span><input type="text" id="lpc-hoa" class="pl" placeholder="0" /><span class="lpc-suf">/mo</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+
+  /* ── Accordion ── */
+  window.toggleRow = function (id) {
+    document.getElementById(id).classList.toggle('open');
+  };
+
+  /* ── Helpers ── */
+  var $ = function (id) { return document.getElementById(id); };
+
+  var fmt = function (n) {
+    return '$' + Math.round(n).toLocaleString();
+  };
+
+  var parseNum = function (id) {
+    return parseFloat($(id).value.replace(/[^0-9.]/g, '')) || 0;
+  };
+
+  var commaFormat = function (el) {
+    el.addEventListener('input', function () {
+      var raw   = this.value.replace(/[^0-9.]/g, '');
+      var parts = raw.split('.');
+      parts[0]  = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      this.value = parts.join('.');
+      calc();
+    });
+  };
+
+  /* ── Down payment ↔ % sync ── */
+  var syncingDown = false;
+
+  $('lpc-down').addEventListener('input', function () {
+    if (syncingDown) return;
+    syncingDown = true;
+    var price = parseNum('lpc-price');
+    var down  = parseFloat(this.value.replace(/[^0-9.]/g, '')) || 0;
+    // comma-format
+    var parts = String(Math.round(down)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    this.value = parts;
+    if (price > 0) $('lpc-down-pct').value = ((down / price) * 100).toFixed(1);
+    // auto-update closing costs
+    updateClosingCosts();
+    calc();
+    syncingDown = false;
+  });
+
+  $('lpc-down-pct').addEventListener('input', function () {
+    if (syncingDown) return;
+    syncingDown = true;
+    var price = parseNum('lpc-price');
+    var pct   = parseFloat(this.value) || 0;
+    var down  = price * pct / 100;
+    $('lpc-down').value = Math.round(down).toLocaleString();
+    updateClosingCosts();
+    calc();
+    syncingDown = false;
+  });
+
+  $('lpc-price').addEventListener('input', function () {
+    var raw   = this.value.replace(/[^0-9.]/g, '');
+    var parts = raw.split('.');
+    parts[0]  = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    this.value = parts.join('.');
+    // keep pct in sync
+    var price = parseFloat(raw) || 0;
+    var down  = parseNum('lpc-down');
+    if (price > 0) $('lpc-down-pct').value = ((down / price) * 100).toFixed(1);
+    updateClosingCosts();
+    calc();
+  });
+
+  function updateClosingCosts() {
+    var price = parseNum('lpc-price');
+    var cc    = Math.round(price * 0.02);
+    $('lpc-cc').value = cc > 0 ? cc.toLocaleString() : '';
+  }
+
+  /* ── PMI checkbox ── */
+  $('lpc-pmi-on').addEventListener('change', function () {
+    $('lpc-pmi-rate-field').style.display = this.checked ? '' : 'none';
+    calc();
+  });
+
+  /* ── Wire remaining inputs ── */
+  ['lpc-rate', 'lpc-pmi-rate', 'lpc-tax-rate', 'lpc-ins', 'lpc-hoa', 'lpc-cc'].forEach(function (id) {
+    $(id).addEventListener('input', calc);
+  });
+  $('lpc-program').addEventListener('change', calc);
+
+  /* ── Main calc ── */
+  function calc() {
+    var price   = parseNum('lpc-price');
+    var down    = parseNum('lpc-down');
+    var loan    = Math.max(0, price - down);
+    var ratePct = parseFloat($('lpc-rate').value) || 0;
+    var r       = ratePct / 100 / 12;
+    var program = $('lpc-program').value;
+
+    // Term and ARM logic
+    var term, armAdj;
+    if (program === '30fixed') { term = 30; armAdj = false; }
+    else if (program === '15fixed') { term = 15; armAdj = false; }
+    else { term = 30; armAdj = true; } // 5/1 ARM — 30yr amort, rate adjusts after 5yr (we show initial period)
+    var n = term * 12;
+
+    // P&I
+    var pi = 0;
+    if (loan > 0 && r > 0) {
+      pi = loan * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    } else if (loan > 0 && r === 0 && n > 0) {
+      pi = loan / n;
+    }
+
+    // Tax
+    var taxRate  = parseFloat($('lpc-tax-rate').value) || 0;
+    var taxAnn   = price * taxRate / 100;
+    var taxMo    = taxAnn / 12;
+
+    // Insurance
+    var insAnn   = parseNum('lpc-ins');
+    var insMo    = insAnn / 12;
+
+    // PMI
+    var pmiOn    = $('lpc-pmi-on').checked;
+    var pmiRate  = parseFloat($('lpc-pmi-rate').value) || 0;
+    var pmiMo    = pmiOn ? (loan * pmiRate / 100 / 12) : 0;
+
+    // HOA
+    var hoaMo    = parseNum('lpc-hoa');
+
+    // Closing costs (display only — not part of monthly)
+    var cc       = parseNum('lpc-cc');
+
+    // Total monthly
+    var total = pi + taxMo + insMo + pmiMo + hoaMo;
+
+    // Update display
+    $('lpc-total').textContent   = price > 0 ? fmt(total) + '/mo' : '—';
+    $('lpc-pi-amt').textContent  = price > 0 ? fmt(pi)    : '—';
+    $('lpc-tax-amt').textContent = price > 0 ? fmt(taxMo) : '—';
+    $('lpc-ins-amt').textContent = price > 0 ? fmt(insMo) : '—';
+    $('lpc-pmi-amt').textContent = price > 0 ? (pmiOn ? fmt(pmiMo) : '$0') : '—';
+    $('lpc-hoa-amt').textContent = price > 0 ? (hoaMo > 0 ? fmt(hoaMo) : 'N/A') : 'N/A';
+    $('lpc-cc-amt').textContent  = price > 0 ? fmt(cc)    : '—';
+    $('lpc-tax-annual').textContent = price > 0 ? '= ' + fmt(taxAnn) + '/yr' : '';
+  }
+
+  /* ── Defaults ── */
+  $('lpc-rate').value     = '6.750';
+  $('lpc-pmi-rate').value = '0.500';
+  $('lpc-tax-rate').value = '1.100';
+  $('lpc-ins').value      = '1,200';
+  $('lpc-hoa').value      = '0';
+
+  calc();
+
+})();
+</script>
+
+</body>
+</html>
