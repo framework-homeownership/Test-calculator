@@ -65,6 +65,9 @@
     .lpc-suf { position: absolute; top: 50%; transform: translateY(-50%); right: 10px; font-size: 13px; color: var(--gray); pointer-events: none; }
     .lpc-iw input, .lpc-select { width: 100%; padding: 8px 10px; border: 1.5px solid var(--card-line); border-radius: 7px; font-size: 14px; color: var(--taupe); background: var(--white); font-family: inherit; -webkit-appearance: none; appearance: none; transition: border-color .15s; }
     .lpc-iw input:focus, .lpc-select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(49,137,154,.15); }
+    .lpc-select-wrap { position: relative; }
+    .lpc-select-wrap .lpc-select { padding-right: 30px; }
+    .lpc-select-wrap::after { content: '▾'; position: absolute; top: 50%; right: 10px; transform: translateY(-50%); font-size: 20px; color: var(--gray); pointer-events: none; }
     .lpc-iw input.pl { padding-left: 22px; }
     .lpc-iw input.pr { padding-right: 28px; }
     .lpc-hint { font-size: 11px; color: var(--gray); margin-top: 6px; line-height: 1.4; }
@@ -83,6 +86,7 @@
   <div class="lpc-card-header">
     <div class="lpc-card-header-price">$585,000</div>
     <div class="lpc-card-header-addr">123 Maple Street, New Haven, CT 06511 · 4 bed · 3 bath · 2,400 sq ft</div>
+    <div style="font-size:13px;font-weight:600;margin-top:10px;opacity:.95;letter-spacing:.01em;">Estimate Your Ongoing Homeownership Costs</div>
   </div>
 
   <!-- Payment summary -->
@@ -117,11 +121,13 @@
       </div>
       <div class="lpc-field">
         <label>Loan program</label>
-        <select class="lpc-select" id="lpc-program">
-          <option value="30fixed">30-year fixed</option>
-          <option value="15fixed">15-year fixed</option>
-          <option value="51arm">5/1 ARM</option>
-        </select>
+        <div class="lpc-select-wrap">
+          <select class="lpc-select" id="lpc-program">
+            <option value="30fixed">30-Year Fixed-Rate Loan</option>
+            <option value="15fixed">15-Year Fixed-Rate Loan</option>
+            <option value="51arm">5-Year Adjustable-Rate Loan (ARM)</option>
+          </select>
+        </div>
       </div>
       <div class="lpc-field">
         <label>Interest rate</label>
