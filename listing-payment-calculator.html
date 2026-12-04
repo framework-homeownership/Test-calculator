@@ -76,6 +76,12 @@
 
     /* ── Closing costs note ── */
     .lpc-cc-note { font-size: 11px; color: var(--gray); margin-top: 8px; line-height: 1.4; }
+
+    /* ── Glossary link ── */
+    .lpc-glossary { padding: 14px 18px; border-top: 1px solid var(--card-line); font-size: 13px; }
+    .lpc-glossary a { color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+    .lpc-glossary a:hover, .lpc-glossary a:focus { color: var(--taupe); }
+    .lpc-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -232,6 +238,11 @@
         <div class="lpc-iw"><span class="lpc-pre">$</span><input type="text" id="lpc-hoa" class="pl" placeholder="0" /><span class="lpc-suf">/mo</span></div>
       </div>
     </div>
+  </div>
+
+  <!-- ── Glossary link ── -->
+  <div class="lpc-glossary">
+    <a href="https://frameworkhomeownership.org/homeownership-costs-glossary/" target="_blank" rel="noopener">New to these terms? See our homeownership costs glossary<span class="lpc-sr-only"> (opens in a new tab)</span> ↗</a>
   </div>
 
 </div>
